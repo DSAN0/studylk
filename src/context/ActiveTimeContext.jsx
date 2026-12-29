@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getStudentActivitySummary, pingStudentActivity } from '../api/api'
+import { API_BASE_URL as API_BASE } from '../api/config'
 import { ActiveTimeContext, formatActiveDuration } from './activeTimeHelpers'
 
 const IDLE_TIMEOUT_MS = 60_000 // Pause after 60 seconds with no user interaction
 const SYNC_INTERVAL_MS = 30_000 // Sync active delta to backend every 30 seconds
-const API_BASE = import.meta.env.VITE_API_URL || 'https://studylk-backend.onrender.com/api'
 
 function getLocalDateKey() {
   const now = new Date()
