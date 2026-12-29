@@ -22,6 +22,7 @@ import {
   adminUpdateNote,
   adminDeleteNote,
 } from '../../api/api'
+import AdminLayout from '../components/AdminLayout'
 
 /* ── Fixed constants for Grades & Streams ─────────────────── */
 const FIXED_GRADES = [
@@ -565,7 +566,8 @@ export default function AdminExplorePapers() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f4f6f8', paddingTop: 88, paddingBottom: 60, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <AdminLayout maxWidth={1400}>
+      <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         .ad-h1 { font-family: 'Nunito', sans-serif; font-size: 1.8rem; font-weight: 900; color: #0f172a; }
@@ -1627,6 +1629,7 @@ export default function AdminExplorePapers() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </AdminLayout>
   )
 }

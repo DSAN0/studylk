@@ -6,6 +6,7 @@ import {
   adminGetCourses,
   adminGetQuestionPapers,
 } from '../../api/api'
+import AdminLayout from '../components/AdminLayout'
 
 const emptyForm = {
   course: '',
@@ -70,19 +71,15 @@ export default function AdminQuestionPapers() {
   }
 
   return (
-    <>
+    <AdminLayout>
       <Fonts />
-      <main style={s.page}>
-        <Header />
-
-        <div style={s.container}>
+      <div>
           {/* Title */}
           <div style={s.titleRow}>
             <div>
               <p style={s.eyebrow}>Admin · Assessments</p>
               <h1 style={s.h1}>Question Papers</h1>
             </div>
-            <BackBtn onClick={() => navigate('/admin/dashboard')} />
           </div>
 
           {error && <ErrorBanner msg={error} onClose={() => setError('')} />}
@@ -183,11 +180,8 @@ export default function AdminQuestionPapers() {
                 </div>
             }
           </section>
-        </div>
-
-        <Footer />
-      </main>
-    </>
+      </div>
+    </AdminLayout>
   )
 }
 
@@ -199,31 +193,6 @@ function Fonts() {
       * { box-sizing: border-box; margin: 0; padding: 0; }
       @keyframes spin { to { transform: rotate(360deg); } }
     `}</style>
-  )
-}
-
-function Header() {
-  return (
-    <header style={s.header}>
-      <div style={s.headerInner}>
-        <div style={s.brandRow}>
-          <div style={s.brandDot} />
-          <span style={s.brandName}>Study<span style={{ color: '#1A3A1A' }}>LK</span></span>
-          <span style={s.adminBadge}>Admin</span>
-        </div>
-      </div>
-    </header>
-  )
-}
-
-function BackBtn({ onClick }) {
-  return (
-    <button onClick={onClick} style={s.backBtn}
-      onMouseEnter={e => { e.currentTarget.style.background = '#E8F5E9'; e.currentTarget.style.color = '#2E7D32' }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#4A6A4A' }}
-    >
-      ← Dashboard
-    </button>
   )
 }
 
@@ -260,15 +229,6 @@ function Empty({ text }) {
 
 function Dot() {
   return <span style={{ margin: '0 6px', opacity: 0.35 }}>·</span>
-}
-
-function Footer() {
-  return (
-    <footer style={s.footer}>
-      <span style={s.footerBrand}>Study<span style={{ color: '#1A3A1A' }}>LK</span></span>
-      <span style={s.footerText}>Admin Panel · {new Date().getFullYear()}</span>
-    </footer>
-  )
 }
 
 /* ── styles ── */

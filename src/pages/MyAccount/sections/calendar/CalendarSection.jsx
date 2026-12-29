@@ -70,9 +70,13 @@ export default function CalendarSection() {
         .cal-day:hover { background: #F1F8F1 !important; }
         .cal-nav-btn:hover { background: #E8F5E9 !important; }
         .cal-del-btn:hover { background: #FEF2F2 !important; color: #DC2626 !important; }
+        .cal-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .cal-layout { grid-template-columns: 1fr; } }
+        .cal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        @media (max-width: 480px) { .cal-form-row { grid-template-columns: 1fr; } }
       `}</style>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
+      <div className="cal-layout">
         {/* ── Month Calendar ────────────────────────────────────────────── */}
         <div style={{
           background: 'white', border: '1.5px solid #E8F5E9',
@@ -203,7 +207,7 @@ export default function CalendarSection() {
                 required
                 style={inputStyle}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div className="cal-form-row">
                 <input
                   className="cal-input"
                   type="date"

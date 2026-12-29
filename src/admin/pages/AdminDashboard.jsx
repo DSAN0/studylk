@@ -7,18 +7,7 @@ import {
   adminGetRegistrations,
   adminRejectEnrollment,
 } from '../../api/api'
-
-const NAV_LINKS = [
-  { label: '+ Add Course',        path: '/admin/courses/new',        primary: true },
-  { label: 'Course Materials',    path: '/admin/materials' },
-  { label: 'Approved Students',   path: '/admin/approved-students' },
-  { label: 'Daily Questions',     path: '/admin/daily-questions' },
-  { label: 'Question Papers',     path: '/admin/question-papers' },
-  { label: 'Topic Practice',      path: '/admin/topic-practice' },
-  { label: 'Theory',              path: '/admin/theory' },
-  { label: 'Course Past Papers',  path: '/admin/past-papers' },
-  { label: 'Explore Resources',   path: '/admin/explore-papers' },
-]
+import AdminLayout from '../components/AdminLayout'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -48,13 +37,6 @@ export default function AdminDashboard() {
     }
   }
 
-  function logout() {
-    localStorage.removeItem('adminAccessToken')
-    localStorage.removeItem('adminRefreshToken')
-    localStorage.removeItem('adminUser')
-    navigate('/admin/login')
-  }
-
   async function approve(id) {
     try {
       await adminApproveEnrollment(id)
@@ -80,80 +62,38 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <>
+      <AdminLayout>
         <Fonts />
-        <main style={styles.page}>
-          <div style={styles.loadingWrap}>
-            <div style={styles.spinner} />
-            <p style={styles.loadingText}>Loading dashboard…</p>
-          </div>
-        </main>
-      </>
+        <div style={styles.loadingWrap}>
+          <div style={styles.spinner} />
+          <p style={styles.loadingText}>Loading dashboard…</p>
+        </div>
+      </AdminLayout>
     )
   }
 
   return (
-    <>
+    <AdminLayout>
       <Fonts />
-      <main style={styles.page}>
+      <div>
 
-        {/* ── TOP BAR ── */}
-        <header style={styles.header}>
-          <div style={styles.headerInner}>
-            <div style={styles.brandRow}>
-              <div style={styles.brandDot} />
-              <span style={styles.brandName}>
-                Study<span style={{ color: '#1A3A1A' }}>LK</span>
-              </span>
-              <span style={styles.adminBadge}>Admin</span>
-            </div>
-            <button onClick={logout} style={styles.logoutBtn}
-              onMouseEnter={e => e.currentTarget.style.background = '#FEE2E2'}
-              onMouseLeave={e => e.currentTarget.style.background = 'white'}
-            >
-              <LogoutIcon /> Logout
-            </button>
+        {/* ── PAGE TITLE ── */}
+        <div style={styles.titleRow}>
+          <div>
+            <p style={styles.eyebrow}>Overview</p>
+            <h1 style={styles.h1}>Admin Dashboard</h1>
           </div>
-        </header>
+          <button
+            onClick={() => navigate('/admin/courses/new')}
+            style={styles.navBtnPrimary}
+            onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
+            onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+          >
+            + Add Course
+          </button>
+        </div>
 
-        <div style={styles.container}>
-
-          {/* ── PAGE TITLE ── */}
-          <div style={styles.titleRow}>
-            <div>
-              <p style={styles.eyebrow}>Overview</p>
-              <h1 style={styles.h1}>Admin Dashboard</h1>
-            </div>
-          </div>
-
-          {/* ── NAV ACTIONS ── */}
-          <div style={styles.navBar}>
-            {NAV_LINKS.map(link => (
-              <button
-                key={link.path}
-                onClick={() => navigate(link.path)}
-                style={link.primary ? styles.navBtnPrimary : styles.navBtnSecondary}
-                onMouseEnter={e => {
-                  if (!link.primary) {
-                    e.currentTarget.style.background = '#E8F5E9'
-                    e.currentTarget.style.color = '#2E7D32'
-                    e.currentTarget.style.borderColor = '#A5D6A7'
-                  }
-                }}
-                onMouseLeave={e => {
-                  if (!link.primary) {
-                    e.currentTarget.style.background = 'white'
-                    e.currentTarget.style.color = '#4A6A4A'
-                    e.currentTarget.style.borderColor = '#D4E8D4'
-                  }
-                }}
-              >
-                {link.label}
-              </button>
-            ))}
-          </div>
-
-          {/* ── STATS ── */}
+        {/* ── STATS ── */}
           <div style={styles.statsGrid}>
             <StatCard icon="📚" label="Courses"           value={courses.length}       color="#4CAF50" />
             <StatCard icon="📋" label="Registrations"     value={registrations.length} color="#3B82F6" />
@@ -284,15 +224,7 @@ export default function AdminDashboard() {
           </Section>
 
         </div>
-
-        {/* ── FOOTER ── */}
-        <footer style={styles.footer}>
-          <span style={styles.footerBrand}>Study<span style={{ color: '#1A3A1A' }}>LK</span></span>
-          <span style={styles.footerText}>Admin Panel · {new Date().getFullYear()}</span>
-        </footer>
-
-      </main>
-    </>
+    </AdminLayout>
   )
 }
 
@@ -370,16 +302,6 @@ function Empty({ text }) {
 
 function Dot() {
   return <span style={{ margin: '0 6px', opacity: 0.4 }}>·</span>
-}
-
-function LogoutIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  )
 }
 
 /* ── Styles ── */

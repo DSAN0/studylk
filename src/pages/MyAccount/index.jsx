@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { studentMyCourses, studentProfile } from '../../api/api'
 
@@ -7,7 +7,7 @@ import AccountNav from './components/AccountNav'
 import DashboardSection from './sections/dashboard/DashboardSection'
 import MyCoursesSection from './sections/courses/MyCoursesSection'
 import CalendarSection from './sections/calendar/CalendarSection'
-import FocusSection from './sections/focus/FocusSection'
+import ActiveTimeSection from './sections/activity/ActiveTimeSection'
 import GoalsSection from './sections/goals/GoalsSection'
 import NotesSection from './sections/notes/NotesSection'
 import ProfileSection from './sections/profile/ProfileSection'
@@ -39,19 +39,22 @@ export default function MyAccount({ defaultTab }) {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const initialTab = defaultTab || searchParams.get('tab') || 'dashboard'
-  const [activeTab, setActiveTab] = useState(initialTab)
-  const [student, setStudent] = useState(null)
+  const urlTab = searchParams.get('tab')
+  const normalizedUrlTab = urlTab === 'focus' ? 'activity' : urlTab
+  const activeTab = normalizedUrlTab || defaultTab || 'dashboard'
+
+  const [student, setStudent] = useState(() => {
+    try {
+      const savedUser = localStorage.getItem('studentUser')
+      return savedUser ? JSON.parse(savedUser) : null
+    } catch {
+      return null
+    }
+  })
   const [enrollments, setEnrollments] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const tabFromUrl = searchParams.get('tab')
-    if (tabFromUrl && tabFromUrl !== activeTab) setActiveTab(tabFromUrl)
-  }, [searchParams])
-
   const handleTabChange = tabId => {
-    setActiveTab(tabId)
     setSearchParams({ tab: tabId })
   }
 
@@ -60,9 +63,6 @@ export default function MyAccount({ defaultTab }) {
     const token = localStorage.getItem('studentAccessToken')
 
     if (!savedUser && !token) { navigate('/login'); return }
-    if (savedUser) {
-      try { setStudent(JSON.parse(savedUser)) } catch { /* ignore */ }
-    }
 
     async function loadAccountData() {
       try {
@@ -138,6 +138,7 @@ export default function MyAccount({ defaultTab }) {
       <div style={{
         minHeight: '100vh', background: '#F8FBF8', paddingTop: 68,
         fontFamily: "'Plus Jakarta Sans', sans-serif", color: '#1A3A1A',
+        overflowX: 'hidden',
       }}>
         <AccountHeader
           studentName={studentName}
@@ -154,7 +155,8 @@ export default function MyAccount({ defaultTab }) {
               display: 'none', overflowX: 'auto', gap: 8,
               paddingBottom: 16, marginBottom: 24,
               borderBottom: '1.5px solid #E8F5E9',
-              scrollbarWidth: 'none',
+              scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch',
+              flexWrap: 'nowrap', alignItems: 'center',
             }}
           >
             <AccountNav
@@ -197,7 +199,7 @@ export default function MyAccount({ defaultTab }) {
                 />
               )}
               {activeTab === 'calendar' && <CalendarSection />}
-              {activeTab === 'focus'    && <FocusSection />}
+              {activeTab === 'activity' && <ActiveTimeSection />}
               {activeTab === 'goals'    && <GoalsSection />}
               {activeTab === 'notes'    && <NotesSection />}
               {activeTab === 'profile'  && (

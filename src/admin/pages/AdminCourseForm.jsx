@@ -8,6 +8,7 @@ import {
   adminGetTeachers,
   adminUpdateCourse,
 } from '../../api/api'
+import AdminLayout from '../components/AdminLayout'
 
 const emptyForm = {
   id: '',
@@ -262,19 +263,20 @@ export default function AdminCourseForm() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-bg pt-[68px] px-6 py-12">
-        <div className="max-w-[780px] mx-auto space-y-4">
+      <AdminLayout maxWidth={900}>
+        <div className="bg-bg rounded-3xl p-6 space-y-4">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="bg-surface border border-white/[0.08] rounded-2xl p-6 animate-pulse h-40" />
           ))}
         </div>
-      </main>
+      </AdminLayout>
     )
   }
 
   return (
-    <main className="min-h-screen bg-bg pt-[68px] px-4 md:px-6 py-12">
-      <form onSubmit={handleSubmit} noValidate className="max-w-[780px] mx-auto space-y-5">
+    <AdminLayout maxWidth={900}>
+      <div className="bg-bg rounded-3xl p-6 md:p-8 text-white">
+        <form onSubmit={handleSubmit} noValidate className="max-w-[780px] mx-auto space-y-5">
 
         {/* ── Header ── */}
         <div className="flex justify-between items-center">
@@ -637,7 +639,8 @@ export default function AdminCourseForm() {
             )}
           </button>
         </div>
-      </form>
-    </main>
+        </form>
+      </div>
+    </AdminLayout>
   )
 }

@@ -2,40 +2,18 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 const SECTIONS = [
   {
-    key: 'materials',
-    icon: '📄',
-    title: 'Materials',
-    description: 'Access all course notes, PDFs, videos and reading resources uploaded by your teacher.',
-    color: '#2E7D32',
-    bg: 'linear-gradient(135deg, #E8F5E9 0%, #F0FAF0 100%)',
-    border: '#C8E6C9',
-    btnBg: 'linear-gradient(135deg, #4CAF50, #2E7D32)',
-    btnShadow: 'rgba(76,175,80,0.30)',
-    path: (id) => `/my-courses/${id}/materials`,
-  },
-  {
-    key: 'theory',
-    icon: '📖',
-    title: 'Theory',
-    description: 'Read structured theory notes topic by topic, with definitions, examples, formulas and more.',
-    color: '#0E7490',
-    bg: 'linear-gradient(135deg, #ECFEFF 0%, #F0FEFF 100%)',
-    border: '#A5F3FC',
-    btnBg: 'linear-gradient(135deg, #06B6D4, #0E7490)',
-    btnShadow: 'rgba(6,182,212,0.30)',
-    path: (id) => `/my-courses/${id}/theory`,
-  },
-  {
-  key: 'topic-practice',
-  icon: '📚',
-  title: 'Topic Practice',
-  description: 'Practice topic-by-topic MCQ questions anytime with instant answers and explanations.',
-  color: '#7C3AED',
-  bg: 'linear-gradient(135deg, #F3E8FF 0%, #FAF5FF 100%)',
-  border: '#D8B4FE',
-  btnBg: 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
-  btnShadow: 'rgba(139,92,246,0.30)',
-  path: (id) => `/my-courses/${id}/topic-practice`,
+    key: 'start-course',
+    icon: '🚀',
+    title: 'Start Course',
+    description:
+      'Learn step by step with Main Topics and Sub Topics, structured notes, photos, Sinhala & arithmetic formulas, and practice questions after every topic.',
+    color: '#047857',
+    bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+    border: '#6EE7B7',
+    btnBg: 'linear-gradient(135deg, #04AA6D, #047857)',
+    btnShadow: 'rgba(4,170,109,0.32)',
+    featured: true,
+    path: (id) => `/my-courses/${id}/topics`,
   },
   {
     key: 'daily-questions',
@@ -53,7 +31,7 @@ const SECTIONS = [
     key: 'papers',
     icon: '📝',
     title: 'Papers',
-    description: 'Attempt past papers and mock exams to evaluate and improve your exam readiness.',
+    description: 'Attempt mock exams and question papers to evaluate and improve your exam readiness.',
     color: '#1D4ED8',
     bg: 'linear-gradient(135deg, #EFF6FF 0%, #F5F8FF 100%)',
     border: '#BFDBFE',
@@ -61,18 +39,6 @@ const SECTIONS = [
     btnShadow: 'rgba(59,130,246,0.30)',
     path: (id) => `/my-courses/${id}/papers`,
   },
-  {
-  key: 'past-papers',
-  icon: '🗂️',
-  title: 'Past Papers',
-  description: 'Browse and attempt real past exam papers year by year, including MCQ and essay sections with model answers.',
-  color: '#1D4ED8',
-  bg: 'linear-gradient(135deg, #EFF6FF 0%, #F5F8FF 100%)',
-  border: '#BFDBFE',
-  btnBg: 'linear-gradient(135deg, #3B82F6, #1D4ED8)',
-  btnShadow: 'rgba(59,130,246,0.30)',
-  path: (id) => `/my-courses/${id}/past-papers`,
-  }
 ]
 
 export default function CourseOverview() {
@@ -90,10 +56,14 @@ export default function CourseOverview() {
           padding: 32px 28px;
           display: flex;
           flex-direction: column;
-          gap: 0;
           box-shadow: 0 2px 14px rgba(0,0,0,0.04);
           transition: transform 0.22s, box-shadow 0.22s;
           animation: fadeUp 0.4s ease both;
+        }
+        .co-section-card.featured {
+          grid-column: 1 / -1;
+          border-color: #6EE7B7;
+          background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
         }
         .co-section-card:hover {
           transform: translateY(-5px);
@@ -102,18 +72,22 @@ export default function CourseOverview() {
         .co-section-card:nth-child(1) { animation-delay: 0.05s; }
         .co-section-card:nth-child(2) { animation-delay: 0.13s; }
         .co-section-card:nth-child(3) { animation-delay: 0.21s; }
-        .co-section-card:nth-child(4) { animation-delay: 0.29s; }
-        .co-section-card:nth-child(5) { animation-delay: 0.37s; }
 
         .co-go-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-          font-size: 0.88rem; font-weight: 700;
-          padding: 11px 22px; border-radius: 50px; border: none;
-          cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 0.9rem; font-weight: 700;
+          padding: 12px 24px; border-radius: 50px; border: none;
+          cursor: pointer; font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif;
           color: white;
           transition: transform 0.16s, box-shadow 0.16s;
           margin-top: auto;
           width: 100%;
+        }
+        .co-section-card.featured .co-go-btn {
+          width: auto;
+          align-self: flex-start;
+          padding: 13px 32px;
+          font-size: 0.95rem;
         }
         .co-go-btn:hover {
           transform: translateY(-2px);
@@ -124,7 +98,7 @@ export default function CourseOverview() {
         minHeight: '100vh',
         background: '#F8FBF8',
         paddingTop: 68,
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "'Noto Sans Sinhala', 'Plus Jakarta Sans', sans-serif",
         color: '#1A3A1A',
       }}>
 
@@ -170,7 +144,6 @@ export default function CourseOverview() {
               padding: '4px 13px', borderRadius: 50,
               letterSpacing: '0.07em', textTransform: 'uppercase',
               marginBottom: 14, border: '1.5px solid #A5D6A7',
-              display: 'block',
             }}>
               🎓 Course Content
             </div>
@@ -185,7 +158,7 @@ export default function CourseOverview() {
               What's in Your Course
             </h1>
             <p style={{ fontSize: '0.95rem', color: '#5A7A5A' }}>
-              Select a section below to access your course resources.
+              Select a section below to start learning and practicing.
             </p>
           </div>
         </section>
@@ -198,8 +171,10 @@ export default function CourseOverview() {
             gap: 22,
           }}>
             {SECTIONS.map(section => (
-              <div key={section.key} className="co-section-card">
-
+              <div
+                key={section.key}
+                className={`co-section-card ${section.featured ? 'featured' : ''}`}
+              >
                 {/* Icon block */}
                 <div style={{
                   width: 58, height: 58, borderRadius: 18,
@@ -213,15 +188,15 @@ export default function CourseOverview() {
 
                 <h2 style={{
                   fontFamily: "'Nunito', sans-serif",
-                  fontWeight: 900, fontSize: '1.2rem',
+                  fontWeight: 900, fontSize: section.featured ? '1.45rem' : '1.2rem',
                   color: '#1A3A1A', marginBottom: 10, lineHeight: 1.2,
                 }}>
                   {section.title}
                 </h2>
 
                 <p style={{
-                  fontSize: '0.85rem', color: '#5A7A5A',
-                  lineHeight: 1.6, marginBottom: 24, flex: 1,
+                  fontSize: '0.9rem', color: '#5A7A5A',
+                  lineHeight: 1.65, marginBottom: 24, flex: 1,
                 }}>
                   {section.description}
                 </p>
@@ -236,7 +211,7 @@ export default function CourseOverview() {
                   onMouseLeave={e => e.currentTarget.style.boxShadow = `0 4px 14px ${section.btnShadow}`}
                   onClick={() => navigate(section.path(courseId))}
                 >
-                  {section.icon} Go to {section.title} →
+                  {section.icon} {section.featured ? 'Start Course Now →' : `Go to ${section.title} →`}
                 </button>
               </div>
             ))}
@@ -250,7 +225,6 @@ export default function CourseOverview() {
 function BaseStyles() {
   return (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
       @keyframes fadeUp {
         from { opacity: 0; transform: translateY(18px); }
         to   { opacity: 1; transform: translateY(0); }

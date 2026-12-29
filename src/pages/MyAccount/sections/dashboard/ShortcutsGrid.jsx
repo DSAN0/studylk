@@ -14,6 +14,8 @@ export default function ShortcutsGrid() {
       <style>{`
         .sc-link:hover { transform: translateY(-3px) !important; border-color: #A5D6A7 !important; box-shadow: 0 8px 24px rgba(76,175,80,0.1) !important; }
         .sc-link:hover .sc-title { color: #2E7D32 !important; }
+        .sc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (max-width: 480px) { .sc-grid { grid-template-columns: 1fr; } }
       `}</style>
 
       <div style={{
@@ -29,11 +31,7 @@ export default function ShortcutsGrid() {
           🚀 Quick Study Shortcuts
         </h3>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-          gap: 12,
-        }}>
+        <div className="sc-grid">
           {SHORTCUTS.map((item, idx) => (
             <Link
               key={idx}

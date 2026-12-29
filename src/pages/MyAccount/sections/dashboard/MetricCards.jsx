@@ -18,12 +18,11 @@ export default function MetricCards({ enrollmentsCount = 0, approvedCount = 0, p
           box-shadow: 0 10px 30px rgba(76,175,80,0.12) !important;
           border-color: #A5D6A7 !important;
         }
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        @media (max-width: 1024px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 480px)  { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
       `}</style>
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-        gap: 14,
-      }}>
+      <div className="metrics-grid">
         {METRICS_CONFIG.map((m, i) => (
           <div
             key={i}

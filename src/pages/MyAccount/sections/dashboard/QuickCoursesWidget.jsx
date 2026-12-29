@@ -86,7 +86,7 @@ export default function QuickCoursesWidget({ enrollments = [], onGoToCourses }) 
                     transition: 'border-color 0.2s, box-shadow 0.2s',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
                     <div style={{
                       width: 38, height: 38, borderRadius: 11, flexShrink: 0,
                       background: '#E8F5E9', border: '1.5px solid #C8E6C9',
@@ -107,7 +107,10 @@ export default function QuickCoursesWidget({ enrollments = [], onGoToCourses }) 
                         fontSize: '0.9rem', color: '#1A3A1A',
                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                       }}>{course.title}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#7A9A7A', marginTop: 1 }}>
+                      <div style={{
+                        fontSize: '0.75rem', color: '#7A9A7A', marginTop: 1,
+                        overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                      }}>
                         {course.teacher?.name && `👤 ${course.teacher.name}`}
                         {course.mode && ` · 💻 ${course.mode}`}
                       </div>

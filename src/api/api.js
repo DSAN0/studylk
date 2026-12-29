@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'https://studylk-backend.onrender.com/api',
+  baseURL: import.meta.env.VITE_API_URL || 'https://studylk-backend.onrender.com/api',
   timeout: 30000,
 })
 
@@ -17,36 +17,68 @@ function processQueue(error, token = null) {
   failedQueue = []
 }
 
-function isAdminRequest(url = '') {
-  return url.startsWith('/admin/')
+function getRequestRole(url = '') {
+  if (url.startsWith('/admin/')) return 'admin'
+  if (url.startsWith('/tutor/')) return 'tutor'
+  return 'student'
 }
 
 function getAccessToken(url = '') {
-  return isAdminRequest(url)
-    ? localStorage.getItem('adminAccessToken')
-    : localStorage.getItem('studentAccessToken')
+  const role = getRequestRole(url)
+  if (role === 'admin') {
+    return localStorage.getItem('adminAccessToken') || localStorage.getItem('tutorAccessToken')
+  }
+  if (role === 'tutor') {
+    return localStorage.getItem('tutorAccessToken') || localStorage.getItem('adminAccessToken')
+  }
+  return localStorage.getItem('studentAccessToken')
 }
 
 function getRefreshToken(url = '') {
-  return isAdminRequest(url)
-    ? localStorage.getItem('adminRefreshToken')
-    : localStorage.getItem('studentRefreshToken')
+  const role = getRequestRole(url)
+  if (role === 'admin') {
+    return localStorage.getItem('adminRefreshToken') || localStorage.getItem('tutorRefreshToken')
+  }
+  if (role === 'tutor') {
+    return localStorage.getItem('tutorRefreshToken') || localStorage.getItem('adminRefreshToken')
+  }
+  return localStorage.getItem('studentRefreshToken')
 }
 
 function saveAccessToken(url = '', token) {
-  if (isAdminRequest(url)) {
-    localStorage.setItem('adminAccessToken', token)
+  const role = getRequestRole(url)
+  if (role === 'admin') {
+    if (localStorage.getItem('adminAccessToken')) {
+      localStorage.setItem('adminAccessToken', token)
+    } else {
+      localStorage.setItem('tutorAccessToken', token)
+    }
+  } else if (role === 'tutor') {
+    localStorage.setItem('tutorAccessToken', token)
   } else {
     localStorage.setItem('studentAccessToken', token)
   }
 }
 
 function logoutUser(url = '') {
-  if (isAdminRequest(url)) {
-    localStorage.removeItem('adminAccessToken')
-    localStorage.removeItem('adminRefreshToken')
-    localStorage.removeItem('adminUser')
-    window.location.href = '/admin/login'
+  const role = getRequestRole(url)
+  if (role === 'admin') {
+    if (localStorage.getItem('adminAccessToken')) {
+      localStorage.removeItem('adminAccessToken')
+      localStorage.removeItem('adminRefreshToken')
+      localStorage.removeItem('adminUser')
+      window.location.href = '/admin/login'
+    } else {
+      localStorage.removeItem('tutorAccessToken')
+      localStorage.removeItem('tutorRefreshToken')
+      localStorage.removeItem('tutorUser')
+      window.location.href = '/tutor/login'
+    }
+  } else if (role === 'tutor') {
+    localStorage.removeItem('tutorAccessToken')
+    localStorage.removeItem('tutorRefreshToken')
+    localStorage.removeItem('tutorUser')
+    window.location.href = '/tutor/login'
   } else {
     localStorage.removeItem('studentAccessToken')
     localStorage.removeItem('studentRefreshToken')
@@ -131,7 +163,12 @@ function studentAuthHeader() {
 }
 
 function adminAuthHeader() {
-  const token = localStorage.getItem('adminAccessToken')
+  const token = localStorage.getItem('adminAccessToken') || localStorage.getItem('tutorAccessToken')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+function tutorAuthHeader() {
+  const token = localStorage.getItem('tutorAccessToken') || localStorage.getItem('adminAccessToken')
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
@@ -244,6 +281,51 @@ export const studentPaperResult = attemptId =>
     headers: studentAuthHeader(),
   })
 
+// Tutor APIs
+export const tutorLogin = data =>
+  api.post('/tutor/login/', data)
+
+export const tutorGetProfile = () =>
+  api.get('/tutor/profile/', {
+    headers: tutorAuthHeader(),
+  })
+
+export const tutorUpdateProfile = data =>
+  api.patch('/tutor/profile/', data, {
+    headers: tutorAuthHeader(),
+  })
+
+export const tutorGetAssignedCourses = () =>
+  api.get('/tutor/courses/', {
+    headers: tutorAuthHeader(),
+  })
+
+// Admin Tutors Management
+export const adminGetTutors = () =>
+  api.get('/admin/tutors/', {
+    headers: adminAuthHeader(),
+  })
+
+export const adminCreateTutor = data =>
+  api.post('/admin/tutors/', data, {
+    headers: adminAuthHeader(),
+  })
+
+export const adminGetTutorDetail = id =>
+  api.get(`/admin/tutors/${id}/`, {
+    headers: adminAuthHeader(),
+  })
+
+export const adminUpdateTutor = (id, data) =>
+  api.patch(`/admin/tutors/${id}/`, data, {
+    headers: adminAuthHeader(),
+  })
+
+export const adminDeleteTutor = id =>
+  api.delete(`/admin/tutors/${id}/`, {
+    headers: adminAuthHeader(),
+  })
+
 // Admin auth
 export const adminLogin = data =>
   api.post('/admin/login/', data)
@@ -251,6 +333,11 @@ export const adminLogin = data =>
 // Admin courses
 export const adminGetCourses = () =>
   api.get('/admin/courses/', {
+    headers: adminAuthHeader(),
+  })
+
+export const adminGetCourseDetail = id =>
+  api.get(`/admin/courses/${id}/`, {
     headers: adminAuthHeader(),
   })
 
@@ -344,12 +431,18 @@ export const adminGetDailyQuestions = () =>
 
 export const adminCreateDailyQuestion = data =>
   api.post('/admin/daily-questions/', data, {
-    headers: adminAuthHeader(),
+    headers: {
+      ...adminAuthHeader(),
+      ...(data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {}),
+    },
   })
 
 export const adminUpdateDailyQuestion = (id, data) =>
   api.put(`/admin/daily-questions/${id}/`, data, {
-    headers: adminAuthHeader(),
+    headers: {
+      ...adminAuthHeader(),
+      ...(data instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {}),
+    },
   })
 
 export const adminDeleteDailyQuestion = id =>
@@ -885,5 +978,119 @@ export const adminUpdateNote = (id, data) =>
 
 export const adminDeleteNote = id =>
   api.delete(`/admin/explore/notes/${id}/`, { headers: adminAuthHeader() })
+
+// ─────────────────────────────────────────────────────────────────────────────
+// START COURSE — Two-level W3Schools-style learning system (Admin/Tutor & Student)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Admin / Tutor
+export const adminGetStartCourseTree = courseId =>
+  api.get(`/admin/start-course/courses/${courseId}/tree/`, { headers: adminAuthHeader() })
+
+export const adminGetSubjectTopics = (courseId = null) =>
+  api.get('/admin/start-course/subject-topics/', {
+    headers: adminAuthHeader(),
+    params: courseId ? { course: courseId } : {},
+  })
+
+export const adminCreateSubjectTopic = data =>
+  api.post('/admin/start-course/subject-topics/', data, { headers: adminAuthHeader() })
+
+export const adminUpdateSubjectTopic = (id, data) =>
+  api.put(`/admin/start-course/subject-topics/${id}/`, data, { headers: adminAuthHeader() })
+
+export const adminDeleteSubjectTopic = id =>
+  api.delete(`/admin/start-course/subject-topics/${id}/`, { headers: adminAuthHeader() })
+
+export const adminGetMainTopics = (courseId = null) =>
+  api.get('/admin/start-course/main-topics/', {
+    headers: adminAuthHeader(),
+    params: courseId ? { course: courseId } : {},
+  })
+
+export const adminCreateMainTopic = data =>
+  api.post('/admin/start-course/main-topics/', data, { headers: adminAuthHeader() })
+
+export const adminUpdateMainTopic = (id, data) =>
+  api.put(`/admin/start-course/main-topics/${id}/`, data, { headers: adminAuthHeader() })
+
+export const adminDeleteMainTopic = id =>
+  api.delete(`/admin/start-course/main-topics/${id}/`, { headers: adminAuthHeader() })
+
+export const adminGetSubTopics = mainTopicId =>
+  api.get(`/admin/start-course/main-topics/${mainTopicId}/sub-topics/`, { headers: adminAuthHeader() })
+
+export const adminCreateSubTopic = (mainTopicId, data) =>
+  api.post(`/admin/start-course/main-topics/${mainTopicId}/sub-topics/`, data, { headers: adminAuthHeader() })
+
+export const adminUpdateSubTopic = (id, data) =>
+  api.put(`/admin/start-course/sub-topics/${id}/`, data, { headers: adminAuthHeader() })
+
+export const adminDeleteSubTopic = id =>
+  api.delete(`/admin/start-course/sub-topics/${id}/`, { headers: adminAuthHeader() })
+
+export const adminGetStartCourseContent = (topicType, topicId) =>
+  api.get('/admin/start-course/content/', {
+    headers: adminAuthHeader(),
+    params: topicType === 'main' ? { main_topic: topicId } : { sub_topic: topicId },
+  })
+
+export const adminCreateStartCourseContent = formData =>
+  api.post('/admin/start-course/content/', formData, {
+    headers: { ...adminAuthHeader(), 'Content-Type': 'multipart/form-data' },
+  })
+
+export const adminUpdateStartCourseContent = (id, formData) =>
+  api.put(`/admin/start-course/content/${id}/`, formData, {
+    headers: { ...adminAuthHeader(), 'Content-Type': 'multipart/form-data' },
+  })
+
+export const adminDeleteStartCourseContent = id =>
+  api.delete(`/admin/start-course/content/${id}/`, { headers: adminAuthHeader() })
+
+export const adminGetStartCourseQuestions = (topicType, topicId) =>
+  api.get('/admin/start-course/questions/', {
+    headers: adminAuthHeader(),
+    params: topicType === 'main' ? { main_topic: topicId } : { sub_topic: topicId },
+  })
+
+export const adminCreateStartCourseQuestion = formData =>
+  api.post('/admin/start-course/questions/', formData, {
+    headers: { ...adminAuthHeader(), 'Content-Type': 'multipart/form-data' },
+  })
+
+export const adminUpdateStartCourseQuestion = (id, formData) =>
+  api.put(`/admin/start-course/questions/${id}/`, formData, {
+    headers: { ...adminAuthHeader(), 'Content-Type': 'multipart/form-data' },
+  })
+
+export const adminDeleteStartCourseQuestion = id =>
+  api.delete(`/admin/start-course/questions/${id}/`, { headers: adminAuthHeader() })
+
+// Student
+export const getCourseSubjectTopics = courseId =>
+  api.get(`/students/courses/${courseId}/subject-topics/`, { headers: studentAuthHeader() })
+
+export const getStartCourseSyllabus = (courseId, subjectTopicId = null) =>
+  api.get(`/students/courses/${courseId}/start-course/`, {
+    headers: studentAuthHeader(),
+    params: subjectTopicId ? { subject_topic: subjectTopicId } : {},
+  })
+
+export const getStartCourseTopicDetail = (topicType, topicId) =>
+  api.get(`/students/start-course/topics/${topicType}/${topicId}/`, { headers: studentAuthHeader() })
+
+export const submitStartCourseQuestion = data =>
+  api.post('/students/start-course/questions/submit/', data, { headers: studentAuthHeader() })
+
+export const updateStartCourseProgress = data =>
+  api.post('/students/start-course/progress/', data, { headers: studentAuthHeader() })
+
+// Student Active Study Time Tracker
+export const pingStudentActivity = seconds =>
+  api.post('/students/activity/ping/', { seconds }, { headers: studentAuthHeader() })
+
+export const getStudentActivitySummary = () =>
+  api.get('/students/activity/summary/', { headers: studentAuthHeader() })
 
 export default api

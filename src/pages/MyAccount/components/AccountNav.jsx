@@ -1,10 +1,8 @@
-import React from 'react'
-
-export const ACCOUNT_TABS = [
+const ACCOUNT_TABS = [
   { id: 'dashboard', label: 'Dashboard',          emoji: '📊' },
   { id: 'courses',   label: 'My Courses',         emoji: '🎓' },
   { id: 'calendar',  label: 'Calendar',           emoji: '📅' },
-  { id: 'focus',     label: 'Focus Zone',         emoji: '⏱️' },
+  { id: 'activity',  label: 'Active Study Time',  emoji: '🟢' },
   { id: 'goals',     label: 'Goals & Targets',    emoji: '🎯' },
   { id: 'notes',     label: 'Study Notes',        emoji: '📝' },
   { id: 'profile',   label: 'Profile & Settings', emoji: '👤' },

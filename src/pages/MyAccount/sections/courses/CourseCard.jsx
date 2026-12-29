@@ -1,4 +1,3 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const STATUS = {
@@ -100,9 +99,9 @@ export default function CourseCard({ enrollment }) {
             {/* 3-action grid */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
               {[
-                { emoji: '📁', label: 'Materials',  path: 'materials' },
-                { emoji: '❓', label: 'Questions',  path: 'daily-questions' },
-                { emoji: '📄', label: 'Papers',     path: 'papers' },
+                { emoji: '🚀', label: 'Start Course', path: 'topics' },
+                { emoji: '❓', label: 'Questions',    path: 'daily-questions' },
+                { emoji: '📄', label: 'Papers',       path: 'papers' },
               ].map(action => (
                 <button
                   key={action.path}

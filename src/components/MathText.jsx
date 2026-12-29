@@ -1,60 +1,101 @@
 import 'katex/dist/katex.min.css'
-import { InlineMath } from 'react-katex'
+import katex from 'katex'
 
-function normalizeText(text = '') {
-  return String(text)
-    .replace(/\\times/g, ' \\times ')
-    .replace(/\\div/g, ' \\div ')
-    .replace(/\s+/g, ' ')
-    .trim()
+/**
+ * Production-grade renderer for Sinhala, English, Unicode arithmetic, and LaTeX math.
+ *
+ * Supported math delimiters:
+ *   - Display / block math: $$ ... $$ or \[ ... \]
+ *   - Inline math:          $ ... $  or \( ... \)
+ *
+ * Safely preserves newlines, Sinhala Unicode glyphs, and plain arithmetic symbols
+ * (e.g. +, -, ×, ÷, *, /, =, ≤, ≥, ≠, ±, √, π, ², ³).
+ * Malformed LaTeX never crashes the component (throwOnError: false).
+ */
+
+const MATH_TOKEN_RE = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)(?:\\.|[^$\\])+(?<!\s)\$)/g
+
+function renderKatexSafe(expression, displayMode) {
+  try {
+    return katex.renderToString(expression.trim(), {
+      displayMode,
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      errorColor: '#dc2626',
+    })
+  } catch {
+    return null
+  }
 }
 
-function autoWrapMath(text = '') {
-  let value = normalizeText(text)
+export default function MathText({ text = '', className = '' }) {
+  if (text === null || text === undefined || text === '') return null
+  const raw = String(text)
 
-  // already has $...$
-  if (value.includes('$')) return value
-
-  // auto wrap common LaTeX/math expressions
-  value = value.replace(
-    /(\d+(\.\d+)?\s*\\times\s*10\^\{?-?\d+\}?\s*[a-zA-Z]*)/g,
-    '$$$1$$'
-  )
-
-  value = value.replace(
-    /(\\frac\{.*?\}\{.*?\}|\\sqrt\{.*?\}|[a-zA-Z]\^\{?.*?\}?|[a-zA-Z]_\{?.*?\}?)/g,
-    '$$$1$$'
-  )
-
-  return value
-}
-
-export default function MathText({ text = '' }) {
-  const prepared = autoWrapMath(text)
-
-  const parts = prepared.split(/(\$.*?\$)/g)
+  const parts = raw.split(MATH_TOKEN_RE)
 
   return (
-    <span className="math-text">
+    <span
+      className={`math-text ${className}`}
+      style={{
+        fontFamily: "'Noto Sans Sinhala', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        whiteSpace: 'pre-wrap',
+        wordBreak: 'break-word',
+      }}
+    >
       {parts.map((part, index) => {
         if (!part) return null
 
-        if (part.startsWith('$') && part.endsWith('$')) {
-          const math = part.slice(1, -1).trim()
-
+        // Block math: $$ ... $$ or \[ ... \]
+        if (
+          (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) ||
+          (part.startsWith('\\[') && part.endsWith('\\]') && part.length > 4)
+        ) {
+          const expr = part.slice(2, -2)
+          const html = renderKatexSafe(expr, true)
+          if (html === null) {
+            return <span key={index}>{part}</span>
+          }
           return (
-            <InlineMath
+            <span
               key={index}
-              math={math}
+              className="math-block"
+              style={{
+                display: 'block',
+                overflowX: 'auto',
+                overflowY: 'hidden',
+                padding: '6px 2px',
+                margin: '6px 0',
+                textAlign: 'center',
+              }}
+              dangerouslySetInnerHTML={{ __html: html }}
             />
           )
         }
 
-        return (
-          <span key={index}>
-            {part}
-          </span>
-        )
+        // Inline math: $ ... $ or \( ... \)
+        if (
+          (part.startsWith('$') && part.endsWith('$') && part.length > 2) ||
+          (part.startsWith('\\(') && part.endsWith('\\)') && part.length > 4)
+        ) {
+          const expr = part.startsWith('\\(') ? part.slice(2, -2) : part.slice(1, -1)
+          const html = renderKatexSafe(expr, false)
+          if (html === null) {
+            return <span key={index}>{part}</span>
+          }
+          return (
+            <span
+              key={index}
+              className="math-inline"
+              style={{ display: 'inline-block', verticalAlign: 'middle', maxWidth: '100%', overflowX: 'auto' }}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          )
+        }
+
+        // Plain text (Sinhala / English / Unicode arithmetic)
+        return <span key={index}>{part}</span>
       })}
     </span>
   )

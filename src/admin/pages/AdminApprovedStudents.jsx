@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { adminGetApprovedStudents } from '../../api/api'
+import AdminLayout from '../components/AdminLayout'
 
 export default function AdminApprovedStudents() {
-  const navigate = useNavigate()
   const [students, setStudents] = useState([])
   const [loading, setLoading]   = useState(true)
   const [search, setSearch]     = useState('')
@@ -45,12 +44,9 @@ export default function AdminApprovedStudents() {
   }
 
   return (
-    <>
+    <AdminLayout>
       <Fonts />
-      <main style={s.page}>
-        <Header navigate={navigate} />
-
-        <div style={s.container}>
+      <div>
           {/* Title row */}
           <div style={s.titleRow}>
             <div>
@@ -58,7 +54,6 @@ export default function AdminApprovedStudents() {
               <h1 style={s.h1}>Approved Students</h1>
               <p style={s.subtitle}>Students approved for course access.</p>
             </div>
-            <BackBtn onClick={() => navigate('/admin/dashboard')} />
           </div>
 
           {/* Search + count bar */}
@@ -115,11 +110,8 @@ export default function AdminApprovedStudents() {
               </div>
             )}
           </div>
-        </div>
-
-        <Footer />
-      </main>
-    </>
+      </div>
+    </AdminLayout>
   )
 }
 
@@ -140,42 +132,8 @@ function Fonts() {
   )
 }
 
-function Header({ navigate }) {
-  return (
-    <header style={s.header}>
-      <div style={s.headerInner}>
-        <div style={s.brandRow}>
-          <div style={s.brandDot} />
-          <span style={s.brandName}>Study<span style={{ color: '#1A3A1A' }}>LK</span></span>
-          <span style={s.adminBadge}>Admin</span>
-        </div>
-      </div>
-    </header>
-  )
-}
-
-function BackBtn({ onClick }) {
-  return (
-    <button onClick={onClick} style={s.backBtn}
-      onMouseEnter={e => { e.currentTarget.style.background = '#E8F5E9'; e.currentTarget.style.color = '#2E7D32' }}
-      onMouseLeave={e => { e.currentTarget.style.background = 'white'; e.currentTarget.style.color = '#4A6A4A' }}
-    >
-      ← Dashboard
-    </button>
-  )
-}
-
 function Empty({ text }) {
   return <p style={{ fontSize: '0.875rem', color: '#7A9A7A', padding: '16px 0' }}>{text}</p>
-}
-
-function Footer() {
-  return (
-    <footer style={s.footer}>
-      <span style={s.footerBrand}>Study<span style={{ color: '#1A3A1A' }}>LK</span></span>
-      <span style={s.footerText}>Admin Panel · {new Date().getFullYear()}</span>
-    </footer>
-  )
 }
 
 function SearchIcon() {

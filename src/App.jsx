@@ -1,5 +1,6 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import { AppProvider } from './context/AppContext'
+import { ActiveTimeProvider } from './context/ActiveTimeContext'
 import 'katex/dist/katex.min.css'
 
 import Navbar from './components/Navbar'
@@ -12,20 +13,16 @@ import CourseDetail from './pages/CourseDetail'
 import Register from './pages/Register'
 import Login from './pages/Login'
 import VerifyEmail from './pages/VerifyEmail'
-import MyCourses from './pages/MyCourses'
 import MyAccount from './pages/MyAccount'
 import EnrollCourse from './pages/EnrollCourse'
 import CourseOverview from './pages/CourseOverview'
-import CourseMaterials from './pages/CourseMaterials'
+import CourseTopics from './pages/CourseTopics'
+import StartCourse from './pages/StartCourse'
 import DailyQuestions from './pages/DailyQuestions'
 import CoursePapers from './pages/CoursePapers'
 import TakePaper from './pages/TakePaper'
 import PaperResult from './pages/PaperResult'
-import TopicPracticeList from './pages/TopicPracticeList'
 import TopicQuestions from './pages/TopicQuestions'
-import TheoryViewer from './pages/TheoryViewer'
-import PastPapers    from './pages/PastPapers'
-import PastPaperView from './pages/PastPaperView'
 import ExplorePastPapers  from './pages/ExplorePastPapers'
 import ExploreModelPapers from './pages/ExploreModelPapers'
 import ExploreSchoolPapers from './pages/ExploreSchoolPapers'
@@ -44,6 +41,7 @@ import PaperViewer  from './pages/pastpapers/PaperViewer'
 import ProtectedAdminRoute from './admin/components/ProtectedAdminRoute'
 import AdminLogin from './admin/pages/AdminLogin'
 import AdminDashboard from './admin/pages/AdminDashboard'
+import AdminTutors from './admin/pages/AdminTutors'
 import AdminCourseForm from './admin/pages/AdminCourseForm'
 import AdminMaterials from './admin/pages/AdminMaterials'
 import AdminApprovedStudents from './admin/pages/AdminApprovedStudents'
@@ -58,14 +56,27 @@ import AdminPastPapers from './admin/pages/AdminPastPapers'
 import AdminPastPaperQuestions from './admin/pages/AdminPastPaperQuestions'
 import AdminExplorePapers from './admin/pages/AdminExplorePapers'
 import AdminExplorePaperMCQ from './admin/pages/AdminExplorePaperMCQ'
+import AdminStartCourse from './admin/pages/AdminStartCourse'
+
+import ProtectedTutorRoute from './tutor/components/ProtectedTutorRoute'
+import TutorLogin from './tutor/pages/TutorLogin'
+import TutorDashboard from './tutor/pages/TutorDashboard'
+import TutorCourseManage from './tutor/pages/TutorCourseManage'
+
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
+function RedirectToStartCourse() {
+  const { courseId } = useParams()
+  return <Navigate to={`/my-courses/${courseId}/topics`} replace />
+}
+
 export default function App() {
   const content = (
     <AppProvider>
-      <BrowserRouter>
+      <ActiveTimeProvider>
+        <BrowserRouter>
         <Navbar />
 
 
@@ -95,13 +106,28 @@ export default function App() {
           />
 
           <Route
+            path="/my-courses/:courseId/topics"
+            element={<CourseTopics />}
+          />
+
+          <Route
+            path="/my-courses/:courseId/topics/:subjectTopicId"
+            element={<StartCourse />}
+          />
+
+          <Route
+            path="/my-courses/:courseId/start-course"
+            element={<RedirectToStartCourse />}
+          />
+
+          <Route
             path="/my-courses/:courseId/theory"
-            element={<TheoryViewer />}
+            element={<RedirectToStartCourse />}
           />
 
           <Route
             path="/my-courses/:courseId/materials"
-            element={<CourseMaterials />}
+            element={<RedirectToStartCourse />}
           />
 
           <Route
@@ -111,7 +137,7 @@ export default function App() {
 
           <Route
             path="/my-courses/:courseId/topic-practice"
-            element={<TopicPracticeList />}
+            element={<RedirectToStartCourse />}
           />
 
           <Route
@@ -134,12 +160,12 @@ export default function App() {
 
           <Route
             path="/my-courses/:courseId/past-papers"
-            element={<PastPapers />}
+            element={<RedirectToStartCourse />}
           />
 
           <Route
             path="/my-courses/:courseId/past-papers/:paperId"
-            element={<PastPaperView />}
+            element={<RedirectToStartCourse />}
           />
 
           {/* ── New Explore flow ── */}
@@ -217,6 +243,15 @@ export default function App() {
           />
 
           <Route
+            path="/admin/tutors"
+            element={
+              <ProtectedAdminRoute>
+                <AdminTutors />
+              </ProtectedAdminRoute>
+            }
+          />
+
+          <Route
             path="/admin/courses/new"
             element={
               <ProtectedAdminRoute>
@@ -230,6 +265,15 @@ export default function App() {
             element={
               <ProtectedAdminRoute>
                 <AdminCourseForm />
+              </ProtectedAdminRoute>
+            }
+          />
+
+          <Route
+            path="/admin/start-course"
+            element={
+              <ProtectedAdminRoute>
+                <AdminStartCourse />
               </ProtectedAdminRoute>
             }
           />
@@ -351,10 +395,46 @@ export default function App() {
             }
           />
 
+          {/* Tutor Auth & Protected */}
+          <Route path="/tutor/login" element={<TutorLogin />} />
+          <Route
+            path="/tutor"
+            element={
+              <ProtectedTutorRoute>
+                <TutorDashboard />
+              </ProtectedTutorRoute>
+            }
+          />
+          <Route
+            path="/tutor/dashboard"
+            element={
+              <ProtectedTutorRoute>
+                <TutorDashboard />
+              </ProtectedTutorRoute>
+            }
+          />
+          <Route
+            path="/tutor/courses/:courseId"
+            element={
+              <ProtectedTutorRoute>
+                <TutorCourseManage />
+              </ProtectedTutorRoute>
+            }
+          />
+          <Route
+            path="/tutor/courses/:courseId/start-course"
+            element={
+              <ProtectedTutorRoute>
+                <AdminStartCourse role="tutor" />
+              </ProtectedTutorRoute>
+            }
+          />
+
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </ActiveTimeProvider>
     </AppProvider>
   )
 

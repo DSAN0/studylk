@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import StreamCard from '../components/StreamCard'
 import { getStreams } from '../api/api'
 
 const STREAM_META = {
@@ -17,7 +16,11 @@ export default function Streams() {
 
   useEffect(() => {
     getStreams()
-      .then(res => { setStreams(res.data); setLoading(false) })
+      .then(res => {
+        const valid = (res.data || []).filter(s => s && typeof s.id === 'string' && s.id.trim() !== '')
+        setStreams(valid)
+        setLoading(false)
+      })
       .catch(err => { console.error(err); setLoading(false) })
   }, [])
 
@@ -249,7 +252,7 @@ export default function Streams() {
                     </div>
 
                     <div className="stream-card-name">{stream.name}</div>
-                    <p className="stream-card-desc">{stream.description}</p>
+                    <p className="stream-card-desc">{stream.desc || stream.description}</p>
 
                     <div className="stream-card-meta">
                       {stream.subjectCount && (

@@ -1,20 +1,25 @@
-import React from 'react'
 import MetricCards from './MetricCards'
 import QuickCoursesWidget from './QuickCoursesWidget'
 import ShortcutsGrid from './ShortcutsGrid'
+import { formatActiveDuration, useActiveTime } from '../../../../context/activeTimeHelpers'
 
 export default function DashboardSection({
-  studentName = 'Student',
   enrollments = [],
   approvedCourses = [],
   pendingCourses = [],
   onGoToTab,
 }) {
+  const { todaySeconds, isActive, streakDays } = useActiveTime()
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long', month: 'short', day: 'numeric', year: 'numeric',
   })
 
   return (
+    <>
+    <style>{`
+      .dash-two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+      @media (max-width: 768px) { .dash-two-col { grid-template-columns: 1fr; } }
+    `}</style>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* ── Welcome banner ──────────────────────────────────────────────── */}
@@ -77,7 +82,7 @@ export default function DashboardSection({
                 🎓 Go to My Courses
               </button>
               <button
-                onClick={() => onGoToTab('focus')}
+                onClick={() => onGoToTab('activity')}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   background: 'rgba(255,255,255,0.15)',
@@ -90,7 +95,7 @@ export default function DashboardSection({
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.25)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
               >
-                ⏱️ Start Focus Session
+                🟢 Active Time: {formatActiveDuration(todaySeconds, false)}
               </button>
             </div>
           </div>
@@ -115,28 +120,37 @@ export default function DashboardSection({
       />
 
       {/* ── Two-column grid ─────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
+      <div className="dash-two-col">
         {/* Left: Quick courses */}
         <QuickCoursesWidget
           enrollments={enrollments}
           onGoToCourses={() => onGoToTab('courses')}
         />
 
-        {/* Right: Mini Focus + Mini Notes */}
+        {/* Right: Active Study Time + Mini Notes */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Focus mini-card */}
+          {/* Active Study Time mini-card */}
           <div style={{
             background: 'white', border: '1.5px solid #E8F5E9',
             borderRadius: 22, padding: 22,
             boxShadow: '0 2px 14px rgba(0,0,0,0.04)',
           }}>
-            <h4 style={{
-              fontFamily: "'Nunito', sans-serif", fontWeight: 900,
-              fontSize: '0.95rem', color: '#1A3A1A', marginBottom: 8,
-              display: 'flex', alignItems: 'center', gap: 7,
-            }}>⏱️ Focus Zone</h4>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <h4 style={{
+                fontFamily: "'Nunito', sans-serif", fontWeight: 900,
+                fontSize: '0.95rem', color: '#1A3A1A',
+                display: 'flex', alignItems: 'center', gap: 7,
+              }}>🟢 Active Study Time</h4>
+              <span style={{
+                fontSize: '0.68rem', fontWeight: 800, padding: '2px 8px', borderRadius: 50,
+                background: isActive ? '#DCFCE7' : '#FEF9E7',
+                color: isActive ? '#166534' : '#92400E',
+              }}>
+                {isActive ? 'Live' : 'Idle'}
+              </span>
+            </div>
             <p style={{ fontSize: '0.8rem', color: '#7A9A7A', marginBottom: 14, lineHeight: 1.5 }}>
-              25-minute deep study intervals with structured breaks.
+              Real active time today (auto-pauses when idle or hidden).
             </p>
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -145,11 +159,14 @@ export default function DashboardSection({
             }}>
               <span style={{
                 fontFamily: "'Nunito', sans-serif", fontWeight: 900,
-                fontSize: '1.5rem', color: '#2E7D32',
-              }}>25:00</span>
+                fontSize: '1.45rem', color: '#2E7D32', fontVariantNumeric: 'tabular-nums',
+              }}>{formatActiveDuration(todaySeconds, true)}</span>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#047857' }}>
+                🔥 {streakDays}d
+              </span>
             </div>
             <button
-              onClick={() => onGoToTab('focus')}
+              onClick={() => onGoToTab('activity')}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
                 width: '100%',
@@ -160,7 +177,7 @@ export default function DashboardSection({
                 boxShadow: '0 3px 10px rgba(76,175,80,0.28)',
               }}
             >
-              ▶ Launch Timer
+              View Active Stats →
             </button>
           </div>
 
@@ -198,5 +215,6 @@ export default function DashboardSection({
       {/* ── Shortcuts ───────────────────────────────────────────────────── */}
       <ShortcutsGrid />
     </div>
+    </>
   )
 }
